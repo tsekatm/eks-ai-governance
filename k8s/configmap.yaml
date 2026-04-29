@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ai-platform-config
+  namespace: default
+  labels:
+    app: ai-platform
+data:
+  APP_ENV: "production"            # TODO: Set to appropriate environment
+  APP_PORT: "8080"
+  LOG_LEVEL: "info"                # TODO: Adjust log level (debug, info, warn, error)
+  AWS_REGION: "eu-west-1"          # TODO: Set your AWS region
+  DB_HOST: "placeholder-db.cluster-xxxxx.eu-west-1.rds.amazonaws.com"  # TODO: Replace with actual RDS endpoint
+  DB_PORT: "5432"
+  DB_NAME: "ai_platform"           # TODO: Set database name
+  CACHE_TTL: "300"
+  ENABLE_METRICS: "true"
+  METRICS_PORT: "9090"
+  MODEL_REGISTRY_ENDPOINT: ""      # TODO: Set SageMaker Model Registry endpoint
+  GOVERNANCE_MODE: "enforced"      # TODO: Set to "audit" for non-blocking governance checks

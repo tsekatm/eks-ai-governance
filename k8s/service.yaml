@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-platform-clusterip
+  namespace: default
+  labels:
+    app: ai-platform
+spec:
+  type: ClusterIP
+  selector:
+    app: ai-platform
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-platform-lb
+  namespace: default
+  labels:
+    app: ai-platform
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"  # TODO: Choose nlb or alb based on requirements
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"  # TODO: Use "internal" for private-facing services
+    service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+spec:
+  type: LoadBalancer
+  selector:
+    app: ai-platform
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+    - name: https
+      port: 443
+      targetPort: 8080  # TODO: Configure TLS termination
+      protocol: TCP

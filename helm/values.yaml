@@ -1,0 +1,77 @@
+# Default values for ai-platform Helm chart
+
+replicaCount: 3  # TODO: Adjust for your environment
+
+image:
+  repository: "<AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/ai-platform"  # TODO: Replace with actual ECR repo
+  tag: "latest"  # TODO: Pin to a specific image tag for production
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: "ai-platform-sa"
+  annotations:
+    eks.amazonaws.com/role-arn: ""  # TODO: Add IAM role ARN for IRSA
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources:
+  requests:
+    cpu: "250m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/certificate-arn: ""  # TODO: Set ACM certificate ARN
+    alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+  hosts:
+    - host: ai-platform.example.com  # TODO: Replace with actual domain
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - ai-platform.example.com  # TODO: Replace with actual domain
+
+env:
+  APP_ENV: "production"
+  LOG_LEVEL: "info"
+  APP_PORT: "8080"
+
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readiness:
+    path: /ready
+    initialDelaySeconds: 10
+    periodSeconds: 5
+
+nodeSelector: {}  # TODO: Add node selectors if using dedicated node groups
+
+tolerations: []   # TODO: Add tolerations if using taints
+
+affinity: {}      # TODO: Configure pod affinity/anti-affinity for HA

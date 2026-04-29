@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-platform-app
+  namespace: default
+  labels:
+    app: ai-platform
+    environment: production
+spec:
+  replicas: 3  # TODO: Adjust replica count for your workload
+  selector:
+    matchLabels:
+      app: ai-platform
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: ai-platform
+        version: v1
+    spec:
+      serviceAccountName: ai-platform-sa  # TODO: Create corresponding ServiceAccount
+      containers:
+        - name: ai-platform
+          image: <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/ai-platform:latest  # TODO: Replace with actual ECR image URI
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: ai-platform-config
+            - secretRef:
+                name: ai-platform-secrets  # TODO: Create this Secret with sensitive values
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz  # TODO: Implement health check endpoint in your application
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready  # TODO: Implement readiness endpoint in your application
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            failureThreshold: 30
+            periodSeconds: 10
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
